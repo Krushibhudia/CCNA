@@ -1,0 +1,285 @@
+============================================================
+STATIC ROUTING
+============================================================
+
+What is Static Routing?
+------------------------------------------------------------
+
+Static Routing is a routing method where the network
+administrator manually tells the router where to send packets.
+
+Unlike dynamic routing protocols (RIP, OSPF, EIGRP),
+the router does NOT learn routes automatically.
+
+You must manually configure every route.
+
+Think of it like using Google Maps.
+
+Without Google Maps:
+You ask someone for directions every time.
+
+Static Routing:
+You already know the exact path and write it down before
+starting your journey.
+
+The router simply follows the path you configured.
+
+============================================================
+Why do we use Static Routing?
+============================================================
+
+✓ Small networks
+
+✓ Networks where routes rarely change
+
+✓ More secure (no routing updates are exchanged)
+
+✓ Uses very little CPU and bandwidth
+
+============================================================
+Advantages
+============================================================
+
+✓ Easy to configure
+
+✓ More secure
+
+✓ No routing protocol required
+
+✓ Low CPU usage
+
+✓ Low bandwidth usage
+
+============================================================
+Disadvantages
+============================================================
+
+✗ Not suitable for large networks
+
+✗ Every route must be configured manually
+
+✗ If the network changes, routes must be updated manually
+
+============================================================
+Administrative Distance (AD)
+============================================================
+
+Static Route = 1
+
+Connected Route = 0
+
+Remember:
+
+Smaller AD = More Trusted Route
+
+============================================================
+Static Route Syntax
+============================================================
+
+Router(config)# ip route <Destination-Network> <Subnet-Mask> <Next-Hop-IP>
+
+Example
+
+Router(config)# ip route 30.0.0.0 255.0.0.0 20.0.0.2
+
+Meaning
+
+30.0.0.0
+→ Destination Network
+
+255.0.0.0
+→ Subnet Mask
+
+20.0.0.2
+→ Next-Hop Router
+
+In simple words:
+
+"If you want to reach Network 30.0.0.0,
+send the packet to Router 20.0.0.2."
+
+============================================================
+Topology
+============================================================
+
+LAN1 ---- R1 -------- R2 -------- R3 ---- LAN3
+10.0.0.0   20.0.0.0   40.0.0.0    50.0.0.0
+
+R1 knows only:
+• 10.0.0.0
+• 20.0.0.0
+
+To reach:
+
+30.0.0.0
+50.0.0.0
+
+R1 needs static routes.
+
+============================================================
+Configuration
+============================================================
+
+Router 1
+------------------------------------------------------------
+
+Router> enable
+Router# configure terminal
+
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 10.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface Serial0/0/0
+Router(config-if)# ip address 20.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+/* Reach Router 2 LAN */
+
+Router(config)# ip route 30.0.0.0 255.0.0.0 20.0.0.2
+
+/* Reach Router 3 LAN */
+
+Router(config)# ip route 50.0.0.0 255.0.0.0 20.0.0.2
+
+============================================================
+
+Router 2
+------------------------------------------------------------
+
+Router> enable
+Router# configure terminal
+
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 30.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface Serial0/0/0
+Router(config-if)# ip address 20.0.0.2 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface Serial0/0/1
+Router(config-if)# ip address 40.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+/* Reach Router 1 LAN */
+
+Router(config)# ip route 10.0.0.0 255.0.0.0 20.0.0.1
+
+/* Reach Router 3 LAN */
+
+Router(config)# ip route 50.0.0.0 255.0.0.0 40.0.0.2
+
+============================================================
+
+Router 3
+------------------------------------------------------------
+
+Router> enable
+Router# configure terminal
+
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ip address 50.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface Serial0/0/0
+Router(config-if)# ip address 40.0.0.2 255.0.0.0
+Router(config-if)# no shutdown
+
+/* Reach Router 2 LAN */
+
+Router(config)# ip route 30.0.0.0 255.0.0.0 40.0.0.1
+
+/* Reach Router 1 LAN */
+
+Router(config)# ip route 10.0.0.0 255.0.0.0 40.0.0.1
+
+============================================================
+Verification Commands
+============================================================
+
+Show Routing Table
+
+Router# show ip route
+
+------------------------------------------------------------
+
+Show Running Configuration
+
+Router# show running-config
+
+------------------------------------------------------------
+
+Test Connectivity
+
+Router# ping <destination-ip>
+
+Router# traceroute <destination-ip>
+
+============================================================
+Remember
+============================================================
+
+Static Routing
+
+→ Routes are added manually.
+
+------------------------------------------------------------
+
+No Routing Protocol
+
+→ RIP, OSPF, or EIGRP is NOT required.
+
+------------------------------------------------------------
+
+Next-Hop IP
+
+→ The IP address of the next router that should receive
+the packet.
+
+------------------------------------------------------------
+
+Administrative Distance
+
+Connected Route = 0
+
+Static Route = 1
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What is Static Routing?
+
+A routing method where routes are manually configured by the
+network administrator.
+
+------------------------------------------------------------
+
+Q. Which command configures a static route?
+
+Router(config)# ip route <destination-network> <mask> <next-hop-ip>
+
+------------------------------------------------------------
+
+Q. Does Static Routing use RIP or OSPF?
+
+No.
+
+------------------------------------------------------------
+
+Q. What is the Administrative Distance of a Static Route?
+
+1
+
+------------------------------------------------------------
+
+Q. What is the Administrative Distance of a Connected Route?
+
+0
+
+------------------------------------------------------------
+
+Q. Which command displays the routing table?
+
+Router# show ip route

@@ -1,0 +1,102 @@
+============================================================
+# EIGRP (Enhanced Interior Gateway Routing Protocol)
+============================================================
+
+- Developed by cisco
+- Advanced Distance Vector Routing Protocol
+- Also called a Hybrid Routing Protocol
+- Supports Equal and Unequal Load Balancing
+
+Administrative Distance (AD):
+- Internal EIGRP = 90
+- External EIGRP = 170
+
+Maximum Hop Count: 224 (Default: 100)
+
+Metric Used: Composite Metric based on:
+- Bandwidth
+- Delay
+(Optional)
+- Reliability
+- Load
+- MTU
+
+Algorithm:
+DUAL (Diffusing Update Algorithm)
+
+Tables Maintained:
+1. Neighbor Table
+2. Topology Table
+3. Routing Table
+
+Supports:
+✔ VLSM
+✔ CIDR
+✔ Route Summarization
+✔ Unequal Cost Load Balancing
+✔ Authentication
+✔ Fast Convergence
+
+## Important Terms:
+
+Successor
+- Best route to destination.
+
+Feasible Successor
+- Backup route available immediately.
+
+Feasible Distance (FD)
+- Lowest metric to destination.
+
+Reported Distance (RD)
+- Distance reported by neighboring router.
+
+## Configuration
+------------------------------------------------------------
+
+ /*Router 1 Configuration*/
+Router>en
+Router#conf t
+/*Assign ip address to the specific ports*/
+
+/*Fast Ethernet*/
+Router(config)#interface f0/0
+Router(config-if)#ip address 10.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+/*Serial Port*/
+Router(config)#interface s0/0/0
+Router(config-if)#ip address 20.0.0.1 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+/*Starts the EIGRP routing process on the router*/
+Router(config)#router eigrp 22
+Router(config-router)#network 10.0.0.0 255.0.0.0
+Router(config-router)#network 20.0.0.0 255.0.0.0
+
+## Router 2 Configuration
+Router>en
+Router#conf t
+/*Assign ip address to the specific ports*/
+
+/*Fast Ethernet*/
+Router(config)#interface f0/0
+Router(config-if)#ip address 30.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+/*Serial Port*/
+Router(config)#interface s0/0/0
+Router(config-if)#ip address 20.0.0.2 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+/*Starts the EIGRP routing process on the router*/
+Router(config)#router eigrp 22
+Router(config-router)#network 30.0.0.0 255.0.0.0
+Router(config-router)#network 20.0.0.0 255.0.0.0
+
+/*NOTES:- We pass network like this 20.0.0.0 as the whole network is considered here*/
+
+/*Assign the ip to all pc and try to send packets*/
+

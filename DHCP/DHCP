@@ -1,0 +1,36 @@
+============================================================
+DHCP (Dynamic Host Configuration Protocol)
+============================================================
+
+DHCP is a protocol used to automatically assign IP addresses and other network settings to devices (clients) on a network.
+
+## DHCP Assigns
+- IP Address
+- Subnet Mask
+- Default Gateway
+- DNS Server
+- Lease Time
+
+## DHCP Process (DORA)
+------------------------------------------------------------
+
+Discover - Client broadcasts to find a DHCP server.
+Offer - DHCP server offers an available IP address.
+Request - Client requests the offered IP address.
+Acknowledge - Server confirms and leases the IP address.
+
+## Configuration
+------------------------------------------------------------
+
+Router>enable
+Router#configure terminal
+Router(config)#interface f0/0
+Router(config-if)#ip address 10.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+/*dhcp pool*/
+Router(config-if)#ip dhcp pool office 
+Router(dhcp-config)#network 10.0.0.0 255.0.0.0
+Router(dhcp-config)#default-router 10.0.0.1
+Router(dhcp-config)#dns-server 10.0.0.100
+Router(dhcp-config)#ip dhcp excluded-address 10.0.0.1 10.0.0.6

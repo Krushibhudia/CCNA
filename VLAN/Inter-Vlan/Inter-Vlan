@@ -1,0 +1,285 @@
+============================================================
+Inter-VLAN Routing
+============================================================
+
+What is Inter-VLAN Routing?
+------------------------------------------------------------
+
+By default, devices in different VLANs CANNOT communicate.
+
+Example
+
+VLAN 10 (HR)        VLAN 20 (IT)
+
+PC1                 PC2
+
+❌ No Communication
+
+This is because each VLAN is a separate Broadcast Domain.
+
+To allow communication between different VLANs,
+we use Inter-VLAN Routing.
+
+Think of it like this:
+
+Each VLAN is a different room.
+
+The Router acts as the door connecting those rooms.
+
+Without the door,
+people cannot move between rooms.
+
+============================================================
+Why do we use Inter-VLAN Routing?
+============================================================
+
+✓ Allows communication between different VLANs
+
+✓ Keeps departments separated for security
+
+✓ Allows controlled communication between VLANs
+
+✓ Used in almost every enterprise network
+
+============================================================
+How Inter-VLAN Routing Works
+============================================================
+
+PC1 (VLAN 10)
+        │
+        │
+     Switch
+        │
+   Trunk Port
+        │
+     Router
+        │
+   Trunk Port
+        │
+     Switch
+        │
+PC2 (VLAN 20)
+
+The switch sends VLAN traffic to the router.
+
+The router checks the destination VLAN and forwards
+the packet to the correct VLAN.
+
+============================================================
+Router-on-a-Stick
+============================================================
+
+The most common method of Inter-VLAN Routing.
+
+A single physical router interface is divided into
+multiple logical interfaces called Subinterfaces.
+
+Each subinterface is assigned to one VLAN.
+
+Example
+
+Router Interface
+
+F0/0
+ │
+ ├── F0/0.1 → VLAN 1
+ ├── F0/0.2 → VLAN 2
+
+One cable can route traffic for multiple VLANs.
+
+============================================================
+Configuration
+============================================================
+
+Step 1 - Create VLANs
+------------------------------------------------------------
+
+Switch(config)# vlan 10
+Switch(config-vlan)# name HR
+
+Switch(config)# vlan 20
+Switch(config-vlan)# name IT
+
+============================================================
+
+Step 2 - Assign Ports to VLANs
+------------------------------------------------------------
+
+HR PCs
+
+Switch(config)# interface range f0/1-2
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 1
+
+------------------------------------------------------------
+
+IT PCs
+
+Switch(config)# interface range f0/3-4
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 2
+
+============================================================
+
+Step 3 - Configure Trunk Port
+------------------------------------------------------------
+
+Switch(config)# interface f0/5
+Switch(config-if)# switchport mode trunk
+
+The trunk carries traffic for multiple VLANs
+between the switch and router.
+
+============================================================
+
+Step 4 - Configure Router Subinterfaces
+------------------------------------------------------------
+
+Router(config)# interface f0/0
+Router(config-if)# no shutdown
+
+------------------------------------------------------------
+
+VLAN 10
+
+Router(config)# interface f0/0.1
+Router(config-subif)# encapsulation dot1Q 1
+Router(config-subif)# ip address 10.0.0.1 255.0.0.0
+
+------------------------------------------------------------
+
+VLAN 20
+
+Router(config)# interface f0/0.2
+Router(config-subif)# encapsulation dot1Q 2
+Router(config-subif)# ip address 20.0.0.1 255.0.0.0
+
+============================================================
+
+Step 5 - Configure PCs
+
+------------------------------------------------------------
+
+PC in VLAN 20
+
+IP Address
+
+192.168.20.10
+
+Subnet Mask
+
+255.255.255.0
+
+Default Gateway
+
+192.168.20.1
+
+------------------------------------------------------------
+Verification Commands
+============================================================
+
+Show VLANs
+
+Switch# show vlan brief
+
+------------------------------------------------------------
+
+Show Trunk
+
+Switch# show interfaces trunk
+
+------------------------------------------------------------
+
+Show Router Interfaces
+
+Router# show ip interface brief
+
+------------------------------------------------------------
+
+Show Running Configuration
+
+Router# show running-config
+
+------------------------------------------------------------
+
+Test Connectivity
+
+PC> ping <destination-ip>
+
+============================================================
+Remember
+============================================================
+
+VLAN
+
+→ Separate Broadcast Domain
+
+------------------------------------------------------------
+
+Inter-VLAN Routing
+
+→ Allows communication between different VLANs
+
+------------------------------------------------------------
+
+encapsulation dot1Q
+
+→ Identifies the VLAN number
+
+------------------------------------------------------------
+
+Each VLAN needs
+
+✓ One Subinterface
+
+✓ One IP Address
+
+✓ One Default Gateway
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What is Inter-VLAN Routing?
+
+Allows communication between different VLANs.
+
+------------------------------------------------------------
+
+Q. Why can't different VLANs communicate directly?
+
+Because each VLAN is a separate Broadcast Domain.
+
+------------------------------------------------------------
+
+Q. What is Router-on-a-Stick?
+
+A method that uses one physical router interface
+with multiple subinterfaces to route traffic
+between VLANs.
+
+------------------------------------------------------------
+
+Q. Which command creates a subinterface?
+
+Router(config)# interface g0/0.10
+
+------------------------------------------------------------
+
+Q. Which command assigns a VLAN to a subinterface?
+
+Router(config-subif)# encapsulation dot1Q 10
+
+------------------------------------------------------------
+
+Q. Why is a trunk required?
+
+To carry traffic for multiple VLANs between
+the switch and router.
+
+------------------------------------------------------------
+
+Q. What is the default gateway for a VLAN?
+
+The IP address configured on that VLAN's
+router subinterface.

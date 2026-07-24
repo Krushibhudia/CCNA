@@ -1,0 +1,278 @@
+============================================================
+VTP (VLAN Trunking Protocol)
+============================================================
+
+What is VTP?
+------------------------------------------------------------
+
+VTP (VLAN Trunking Protocol) is a Cisco proprietary protocol
+that automatically shares VLAN information between Cisco
+switches.
+
+Instead of creating the same VLAN on every switch manually,
+you create it only once on the VTP Server and it is shared
+with all switches in the same VTP Domain.
+
+Think of it like this:
+
+             VTP Server
+                  │
+        ┌─────────┴─────────┐
+        │                   │
+    VTP Client         VTP Client
+
+Create VLAN 10 on the Server
+        ↓
+All Clients automatically receive VLAN 10.
+
+This saves time and avoids configuration mistakes.
+
+============================================================
+Requirements
+============================================================
+
+For VTP to work, ALL switches must have:
+
+✓ Trunk links between switches
+✓ Same VTP Domain Name
+✓ Same VTP Version
+✓ Same Password (if configured)
+
+If any of these are different,
+VTP synchronization will NOT work.
+
+============================================================
+VTP Modes
+============================================================
+
+1) SERVER MODE
+------------------------------------------------------------
+
+Command
+
+Switch(config)# vtp mode server
+
+What can it do?
+
+✓ Create VLANs
+✓ Modify VLANs
+✓ Delete VLANs
+✓ Send VLAN information to other switches
+✓ Save VLAN database in NVRAM
+
+Think of the Server as the "Boss" of all VLANs.
+
+------------------------------------------------------------
+
+2) CLIENT MODE
+------------------------------------------------------------
+
+Command
+
+Switch(config)# vtp mode client
+
+What can it do?
+
+✗ Cannot create VLANs
+✗ Cannot modify VLANs
+✗ Cannot delete VLANs
+
+✓ Receives VLAN information from the Server
+✓ Forwards VTP advertisements
+
+Think of the Client as a "Follower".
+
+------------------------------------------------------------
+
+3) TRANSPARENT MODE
+------------------------------------------------------------
+
+Command
+
+Switch(config)# vtp mode transparent
+
+What can it do?
+
+✓ Create its own VLANs
+✓ Modify its own VLANs
+✓ Delete its own VLANs
+
+✓ Forwards VTP advertisements
+
+✗ Does NOT synchronize VLANs with the Server.
+✗ Local VLANs stay only on this switch.
+
+Think of Transparent Mode as:
+"I'll manage my own VLANs."
+
+============================================================
+VTP Domain
+============================================================
+
+A VTP Domain is simply a group of switches sharing the
+same VLAN database.
+
+Example
+
+Domain Name = OFFICE
+
+Switch 1 ✔
+Switch 2 ✔
+Switch 3 ✔
+
+All three switches belong to the same VTP Domain.
+
+If another switch has
+
+Domain Name = COMPANY
+
+It will NOT exchange VLAN information.
+
+============================================================
+VTP Advertisements
+============================================================
+
+VTP automatically sends VLAN updates through trunk links.
+
+Whenever you
+
+• Create a VLAN
+• Delete a VLAN
+• Rename a VLAN
+
+The Server advertises the changes to all Clients.
+
+============================================================
+Configuration
+============================================================
+
+SERVER
+------------------------------------------------------------
+
+Switch> enable
+Switch# configure terminal
+
+Switch(config)# vtp domain office
+Switch(config)# vtp password 123
+Switch(config)# vtp mode server
+
+Switch(config)# interface f0/1
+Switch(config-if)# switchport mode trunk
+
+Switch(config)# vlan 2
+Switch(config-vlan)# name SALES
+
+Switch(config)# vlan 3
+Switch(config-vlan)# name HR
+
+Switch(config)# vlan 4
+Switch(config-vlan)# name IT
+
+============================================================
+
+CLIENT
+------------------------------------------------------------
+
+Switch> enable
+Switch# configure terminal
+
+Switch(config)# vtp domain office
+Switch(config)# vtp password 123
+Switch(config)# vtp mode client
+
+Switch(config)# interface range f0/1-2
+Switch(config-if-range)# switchport mode trunk
+
+No VLAN creation is required.
+The VLANs will be received automatically from the Server.
+
+============================================================
+
+TRANSPARENT
+------------------------------------------------------------
+
+Switch> enable
+Switch# configure terminal
+
+Switch(config)# vtp domain office
+Switch(config)# vtp password 123
+Switch(config)# vtp mode transparent
+
+Switch(config)# interface range f0/1-2
+Switch(config-if-range)# switchport mode trunk
+
+Create VLANs normally on this switch if required.
+They will NOT be shared with other switches.
+
+============================================================
+Verification Commands
+============================================================
+
+Show VTP Status
+
+Switch# show vtp status
+
+Show VLANs
+
+Switch# show vlan brief
+
+Show Trunk Ports
+
+Switch# show interfaces trunk
+
+============================================================
+Remember
+============================================================
+
+Server
+→ Creates VLANs
+→ Sends VLANs
+
+Client
+→ Receives VLANs
+→ Cannot create VLANs
+
+Transparent
+→ Creates its own VLANs
+→ Does not synchronize VLANs
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What does VTP stand for?
+
+VLAN Trunking Protocol
+
+------------------------------------------------------------
+
+Q. Why is VTP used?
+
+To automatically distribute VLAN information between Cisco
+switches.
+
+------------------------------------------------------------
+
+Q. Which VTP mode can create VLANs?
+
+Server and Transparent
+
+------------------------------------------------------------
+
+Q. Which VTP mode cannot create VLANs?
+
+Client
+
+------------------------------------------------------------
+
+Q. What connection is required for VTP?
+
+Trunk Link
+
+------------------------------------------------------------
+
+Q. What must be the same on all switches?
+
+• Domain Name
+• Password (if configured)
+• VTP Version

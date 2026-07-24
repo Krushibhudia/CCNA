@@ -1,0 +1,425 @@
+============================================================
+OSPF (Open Shortest Path First)
+============================================================
+
+What is OSPF?
+------------------------------------------------------------
+
+OSPF is a Dynamic Routing Protocol that automatically shares
+routing information between routers.
+
+Unlike Static Routing, you don't manually add routes.
+
+Unlike RIP, OSPF chooses the BEST path using Cost instead of
+Hop Count.
+
+Think of it like Google Maps.
+
+RIP:
+Chooses the route with fewer stops.
+
+OSPF:
+Chooses the fastest and most efficient road.
+
+This is why OSPF is used in medium and large networks.
+
+============================================================
+How OSPF Works
+============================================================
+
+Each router learns about its directly connected neighbors.
+
+Then every router shares information about the networks it
+knows.
+
+Every router builds a complete map of the network.
+
+Using this map, OSPF calculates the shortest path to every
+destination using the SPF (Dijkstra) Algorithm.
+
+Think of it like this
+
+R1 ----- R2 ----- R3
+
+Every router knows:
+
+• Who its neighbors are.
+• Which networks exist.
+• The best path to reach them.
+
+============================================================
+Features
+============================================================
+
+Open Standard
+→ Works with Cisco and non-Cisco devices.
+
+------------------------------------------------------------
+
+Dynamic Routing Protocol
+
+------------------------------------------------------------
+
+Metric
+
+Cost
+
+------------------------------------------------------------
+
+Administrative Distance
+
+110
+
+------------------------------------------------------------
+
+Algorithm
+
+SPF (Shortest Path First)
+Also called Dijkstra's Algorithm.
+
+------------------------------------------------------------
+
+Supports
+
+✓ VLSM
+
+✓ CIDR
+
+✓ Authentication
+
+✓ Equal Cost Load Balancing (ECMP)
+
+✓ Hierarchical Areas
+
+✓ Fast Convergence
+
+
+OSPF Cost
+============================================================
+
+OSPF always chooses the path with the LOWEST COST.
+
+Higher Bandwidth
+        ↓
+Lower Cost
+        ↓
+Better Route
+
+Formula
+
+Cost = Reference Bandwidth / Interface Bandwidth
+
+Example
+
+100 Mbps
+
+Cost = 1
+
+1000 Mbps
+
+Cost = 0.1
+
+The faster the link,
+the lower the cost.
+
+OSPF always selects the path with the lowest total cost.
+
+
+
+## Router ID (RID)
+------------------------------------------------------------
+
+Every OSPF router requires a unique Router ID.
+
+Selection Priority:
+
+1. Manually configured Router ID
+2. Highest Loopback Interface IP
+3. Highest Active Physical Interface IP
+
+Manual Configuration:
+
+Router(config-router)#router-id 1.1.1.1
+
+
+## OSPF Areas
+------------------------------------------------------------
+
+OSPF divides large networks into Areas to improve
+performance.
+
+Area 0
+    Backbone Area
+
+Rules:
+
+• Every OSPF network must have Area 0.
+• All other areas must connect to Area 0.
+
+Example:
+
+Area 0
+Area 1
+Area 2
+
+## OSPF Router Types
+------------------------------------------------------------
+
+Internal Router
+    All interfaces belong to the same area.
+
+Backbone Router
+    Connected to Area 0.
+
+Area Border Router (ABR)
+    Connects multiple OSPF areas.
+
+Autonomous System Boundary Router (ASBR)
+    Redistributes routes from another routing protocol.
+
+## Wildcard Mask
+------------------------------------------------------------
+
+A Wildcard Mask is the inverse of a subnet mask.
+
+OSPF uses the wildcard mask in the network command to
+determine which interfaces should participate in the OSPF
+routing process.
+
+Formula:
+
+Wildcard Mask = 255.255.255.255 - Subnet Mask
+
+Examples:
+
+Prefix     Subnet Mask         Wildcard Mask
+
+/8         255.0.0.0           0.255.255.255
+/16        255.255.0.0         0.0.255.255
+/24        255.255.255.0       0.0.0.255
+/30        255.255.255.252     0.0.0.3
+
+Example:
+
+Network:
+192.168.1.0/24
+
+Command:
+
+Router(config-router)#network 192.168.1.0 0.0.0.255 area 0
+
+Meaning:
+
+Enable OSPF on every interface whose IP belongs to
+192.168.1.0/24.
+
+Easy Trick:
+
+Subtract each subnet mask octet from 255.
+
+Example:
+
+255.255.255.0
+↓
+
+255-255 = 0
+255-255 = 0
+255-255 = 0
+255-0   = 255
+
+Result:
+
+0.0.0.255
+
+## Configuration
+------------------------------------------------------------
+/*Router 1 Configuration*/
+
+Router>en
+Router#conf t
+/*Assign ip address to the specific ports*/
+
+/*Fast Ethernet*/
+Router(config)#interface f0/0
+Router(config-if)#ip address 10.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+/*Serial Port*/
+Router(config)#interface s0/0/0
+Router(config-if)#ip address 20.0.0.1 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+/*Enable OSPF:*/
+Router(config)#router ospf 125
+
+/*Advertise Networks:*/
+Router(config-router)#network 10.0.0.0 0.255.255.255 area 0
+Router(config-router)#network 20.0.0.0 0.255.255.255 area 0
+
+
+/*Router 2 Configuration*/
+
+Router>en
+Router#conf t
+/*Assign ip address to the specific ports*/
+
+/*Fast Ethernet*/
+Router(config)#interface f0/0
+Router(config-if)#ip address 30.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+/*Serial Port*/
+Router(config)#interface s0/0/0
+Router(config-if)#ip address 20.0.0.2 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+/*Enable OSPF:*/
+Router(config)#router ospf 125
+
+/*Advertise Networks:*/
+Router(config-router)#network 30.0.0.0 0.255.255.255 area 0
+Router(config-router)#network 20.0.0.0 0.255.255.255 area 0
+
+/*NOTES:- We pass network like this 20.0.0.0 as the whole network is considered here*/
+
+/*Assign the ip to all pc and send packets*/
+
+
+Verification Commands
+------------------------------------------------------------
+
+show ip route
+
+show ip protocols
+
+show ip ospf
+
+show ip ospf neighbor
+
+show ip ospf interface
+
+show ip ospf database
+
+show ip interface brief
+
+============================================================
+Remember
+============================================================
+
+Metric
+
+→ Cost
+
+------------------------------------------------------------
+
+Administrative Distance
+
+→ 110
+
+------------------------------------------------------------
+
+Algorithm
+
+→ SPF (Dijkstra)
+
+------------------------------------------------------------
+
+Updates
+
+→ Triggered
+
+------------------------------------------------------------
+
+Supports
+
+✓ VLSM
+
+✓ CIDR
+
+✓ Authentication
+
+============================================================
+OSPF vs RIP
+============================================================
+
+RIP
+
+Metric
+
+→ Hop Count
+
+Maximum Hops
+
+→ 15
+
+Updates
+
+→ Every 30 Seconds
+
+Slow Convergence
+
+------------------------------------------------------------
+
+OSPF
+
+Metric
+
+→ Cost
+
+Maximum Hops
+
+→ Unlimited
+
+Updates
+
+→ Triggered
+
+Fast Convergence
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What is the metric used by OSPF?
+
+Cost
+
+------------------------------------------------------------
+
+Q. What algorithm does OSPF use?
+
+SPF (Dijkstra Algorithm)
+
+------------------------------------------------------------
+
+Q. What is the Administrative Distance of OSPF?
+
+110
+
+------------------------------------------------------------
+
+Q. Which Area is mandatory?
+
+Area 0
+
+------------------------------------------------------------
+
+Q. What is Area 0 called?
+
+Backbone Area
+
+------------------------------------------------------------
+
+Q. Does the Process ID need to match on all routers?
+
+No.
+
+It is locally significant.
+
+------------------------------------------------------------
+
+Q. What command starts OSPF?
+
+Router(config)# router ospf 125

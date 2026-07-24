@@ -1,0 +1,75 @@
+============================================================
+DEFAULT ROUTING
+============================================================
+
+A default route is a route of last resort used to forward packets when no more specific route exists in the routing table.
+
+"If you don't know the destination, send it here."
+
+WHY?
+----
+Router knows 192.168.1.0/24
+
+user opens 142.250.x.x 
+
+Router checks:
+192.168.1.0/24
+No match found.
+
+In this case:
+- Without default route: Packet dropped.
+- with default route: send it to ISP.
+
+## Configuration
+------------------------------------------------------------
+
+/*Router 1*/
+Router>enable
+Router#configure terminal
+
+Router(config)#interface FastEthernet0/0
+Router(config-if)#ip address 10.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/0
+Router(config-if)#ip address 20.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+Router(config)#ip route 0.0.0.0 0.0.0.0 20.0.0.2
+
+/*Router 2*/
+Router>enable
+Router#configure terminal
+
+Router(config)#interface FastEthernet0/0
+Router(config-if)#ip address 30.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/0
+Router(config-if)#ip address 20.0.0.2 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/1
+Router(config-if)#ip address 40.0.0.1 255.0.0.0
+Router(config-if)#clock rate 64000
+Router(config-if)#no shutdown
+
+Router(config)#ip route 0.0.0.0 0.0.0.0 20.0.0.1
+Router(config)#ip route 0.0.0.0 0.0.0.0 40.0.0.2
+
+/*Router 3*/
+Router>enable
+Router#configure terminal
+
+Router(config)#interface FastEthernet0/0
+Router(config-if)#ip address 50.0.0.1 255.0.0.0
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/0
+Router(config-if)#ip address 40.0.0.2 255.0.0.0
+Router(config-if)#no shutdown
+
+Router(config)#ip route 0.0.0.0 0.0.0.0 40.0.0.1
+
+/*Do ip configuration in all pcs and try to send packets*/

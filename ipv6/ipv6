@@ -1,0 +1,102 @@
+============================================================
+ipv6 (Internet Protocol Version 6)
+============================================================
+
+What is IPv6?
+- IPv6 stands for Internet Protocol Version 6.
+- It is the latest version of the Internet Protocol.
+- It was developed to overcome the shortage of IPv4 addresses.
+- IPv6 uses 128-bit addresses, providing an enormous number of unique IP addresses.
+
+## Types of IPv6 Addresses
+------------------------------------------------------------
+
+1. Unicast
+- Used for one-to-one communication.
+- Sent from one device to one device.
+
+-- Global Unicast Address :
+- Public IPv6 address.
+- Routable on the Internet.
+- Usually starts with:
+2000::/3
+
+Example:
+2001:DB8::1
+
+2. Multicast
+- Used for one-to-many communication.
+- Starts with FF00::/8.
+
+Example:
+FF02::1
+
+3. Anycast
+- Same address assigned to multiple devices.
+- Packet is delivered to the nearest device.
+
+-- Link-Local Address :
+FE80::
+
+- Automatically assigned.
+- Used only within the local network.
+- Routers do not forward Link-Local addresses.
+
+Loopback Address :
+- Used to test the local device.
+::1
+Equivalent to:
+127.0.0.1 (in ipv4)
+
+## Configuration
+------------------------------------------------------------
+
+/*Router 1*/
+Router>enable
+Router#configure terminal
+
+Router(config)#interface FastEthernet0/0
+Router(config-if)#ipv6 address fc00::1/64
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/0
+Router(config-if)#ipv6 address 2000::1/64
+Router(config-if)#no shutdown
+
+Router(config)#ipv6 unicast-routing
+Router(config)# interface fastethernet0/0
+Router(config-if)# ipv6 rip CCNA enable
+Router(config)# interface Serial0/0/0
+Router(config-if)# ipv6 rip CCNA enable
+
+/*Router 2*/
+Router>enable
+Router#configure terminal
+
+Router(config)#interface FastEthernet0/0
+Router(config-if)#ipv6 address fc01::1/64
+Router(config-if)#no shutdown
+
+Router(config)#interface Serial0/0/0
+Router(config-if)#ipv6 address 2001::1/64
+Router(config-if)#no shutdown
+
+Router(config)#ipv6 unicast-routing
+Router(config)# interface FastEthernet0/0
+Router(config-if)# ipv6 rip CCNA enable
+Router(config)# interface Serial0/0/0
+Router(config-if)# ipv6 rip CCNA enable
+
+/* NOTE:
+Assign IPv6 addresses to all PCs manually.
+While configuring the IPv6 address, ensure the Prefix Length is set to /64.
+Without the correct /64 prefix, communication may fail.
+*/
+
+## Verifying IPv6 Configuration
+------------------------------------------------------------
+
+show ipv6 interface brief
+show ipv6 interface
+show ipv6 route
+ping ipv6 <IPv6-address>

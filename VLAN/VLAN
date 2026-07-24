@@ -1,0 +1,239 @@
+============================================================
+VLAN (Virtual Local Area Network)
+============================================================
+
+What is a VLAN?
+------------------------------------------------------------
+
+A VLAN (Virtual Local Area Network) is a way to divide one
+physical switch into multiple logical networks.
+
+Normally, all devices connected to a switch can communicate
+with each other.
+
+With VLANs, devices are grouped into separate networks even
+though they are connected to the same switch.
+
+Devices in one VLAN cannot communicate with devices in another
+VLAN unless a Layer 3 device (Router or Layer 3 Switch) is used.
+
+Think of it like this:
+
+       One Building
+            │
+      ▼
++-------------------------+
+|        Switch           |
++-------------------------+
+     │      │      │
+     │      │      │
+   VLAN 2 VLAN 3 VLAN 4
+     HR   Sales    IT
+
+Everyone uses the same switch,
+but each department has its own network.
+
+This improves:
+
+✓ Security
+✓ Performance
+✓ Network Management
+
+============================================================
+Why do we use VLANs?
+============================================================
+
+Without VLANs
+
+All PCs belong to one large network.
+
+PC1 ----\
+PC2 -----\
+PC3 ------> Same Broadcast Domain
+PC4 -----/
+PC5 ----/
+
+Broadcast traffic reaches every device.
+
+------------------------------------------------------------
+
+With VLANs
+
+HR VLAN      Sales VLAN      IT VLAN
+
+PC1 PC2      PC3 PC4         PC5 PC6
+
+Broadcast traffic stays inside its own VLAN.
+
+Result:
+
+✓ Better Performance
+✓ Better Security
+✓ Easier Management
+
+============================================================
+VLAN Range
+============================================================
+
+Default VLAN
+
+VLAN 1
+
+Used by default for all switch ports.
+
+------------------------------------------------------------
+
+Normal VLAN Range
+
+VLAN 2 – 1001
+
+Most commonly used in organizations.
+
+------------------------------------------------------------
+
+Extended VLAN Range
+
+VLAN 1006 – 4094
+
+Used in large enterprise networks.
+
+============================================================
+Configuration
+============================================================
+
+Create VLANs
+------------------------------------------------------------
+
+Switch(config)# vlan 2
+Switch(config-vlan)# name HR
+
+Switch(config)# vlan 3
+Switch(config-vlan)# name IT
+
+Create as many VLANs as required for different departments.
+
+============================================================
+
+Assign Ports to VLANs
+------------------------------------------------------------
+
+Assign FastEthernet 0/1 and 0/2 to HR VLAN
+
+Switch(config)# interface range f0/1-2
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 2
+
+------------------------------------------------------------
+
+Assign FastEthernet 0/3 and 0/4 to IT VLAN
+
+Switch(config)# interface range f0/3-4
+Switch(config-if-range)# switchport mode access
+Switch(config-if-range)# switchport access vlan 3
+
+============================================================
+
+Configure Trunk Port
+------------------------------------------------------------
+
+Switch(config)# interface f0/5
+Switch(config-if)# switchport mode trunk
+
+A trunk port carries traffic for multiple VLANs between
+switches.
+
+Configure the trunk on both connected switches.
+
+============================================================
+Verification Commands
+============================================================
+
+Show all VLANs
+
+Switch# show vlan brief
+
+------------------------------------------------------------
+
+Show trunk ports
+
+Switch# show interfaces trunk
+
+------------------------------------------------------------
+
+Show current configuration
+
+Switch# show running-config
+
+============================================================
+Remember
+============================================================
+
+VLAN
+
+→ Creates separate logical networks.
+
+------------------------------------------------------------
+
+Access Port
+
+→ Belongs to only ONE VLAN.
+
+------------------------------------------------------------
+
+Trunk Port
+
+→ Carries MULTIPLE VLANs between switches.
+
+------------------------------------------------------------
+
+Default VLAN
+
+→ VLAN 1
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What does VLAN stand for?
+
+Virtual Local Area Network
+
+------------------------------------------------------------
+
+Q. Why do we use VLANs?
+
+To divide one physical switch into multiple logical networks,
+improving security, performance, and management.
+
+------------------------------------------------------------
+
+Q. Can devices in different VLANs communicate?
+
+No.
+
+They require Inter-VLAN Routing using a Router or Layer 3
+Switch.
+
+------------------------------------------------------------
+
+Q. Which command creates a VLAN?
+
+Switch(config)# vlan 2
+
+------------------------------------------------------------
+
+Q. Which command assigns a port to a VLAN?
+
+Switch(config-if)# switchport access vlan 2
+
+------------------------------------------------------------
+
+Q. Which command configures a trunk port?
+
+Switch(config-if)# switchport mode trunk
+
+------------------------------------------------------------
+
+Q. What is the default VLAN?
+
+VLAN 1

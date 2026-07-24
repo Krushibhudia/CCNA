@@ -1,0 +1,360 @@
+============================================================
+RIPv2 (Routing Information Protocol Version 2)
+============================================================
+
+What is RIPv2?
+------------------------------------------------------------
+
+RIPv2 (Routing Information Protocol Version 2) is a dynamic
+routing protocol used to automatically exchange routing
+information between routers.
+
+Unlike Static Routing, you do NOT have to manually configure
+every route.
+
+Routers automatically learn about new networks and update
+their routing tables.
+
+Think of it like this:
+
+Static Routing
+→ You manually tell every router where to go.
+
+RIPv2
+→ Routers automatically tell each other,
+"I know this network."
+
+This makes network management much easier.
+
+============================================================
+Why do we use RIPv2?
+============================================================
+
+✓ Automatically learns routes
+
+✓ Automatically updates routing tables
+
+✓ Less manual configuration
+
+✓ Suitable for small and medium-sized networks
+
+============================================================
+Features
+============================================================
+
+Open Standard Protocol
+→ Works on Cisco and non-Cisco devices.
+
+------------------------------------------------------------
+
+Metric
+
+Hop Count
+
+------------------------------------------------------------
+
+Maximum Hop Count
+
+15
+
+16 Hops = Network Unreachable
+
+------------------------------------------------------------
+
+Administrative Distance (AD)
+
+120
+
+------------------------------------------------------------
+
+Update Timer
+
+Every 30 Seconds
+
+------------------------------------------------------------
+
+Supports
+
+✓ VLSM
+✓ CIDR
+✓ Authentication
+✓ Multicast Updates
+
+============================================================
+How does RIPv2 Work?
+============================================================
+
+Suppose we have three routers.
+
+Each router tells its neighbors which networks it knows.
+
+Example
+
+R1 says
+
+"I know Network 10.0.0.0"
+
+R2 learns it and tells R3.
+
+After a few updates, every router knows about every network.
+
+============================================================
+Important Commands
+============================================================
+
+Start RIP Process
+
+Router(config)# router rip
+
+Starts the RIP routing process.
+
+------------------------------------------------------------
+
+Use RIPv2
+
+Router(config-router)# version 2
+
+Enables RIP Version 2.
+
+------------------------------------------------------------
+
+Advertise Networks
+
+Router(config-router)# network 10.0.0.0
+
+Tells RIP to advertise this directly connected network.
+
+Example
+
+Router(config-router)# network 20.0.0.0
+
+NOTE:
+
+Always enter the NETWORK ADDRESS,
+NOT the interface IP address.
+
+Correct
+
+network 20.0.0.0
+
+Wrong
+
+network 20.0.0.1
+
+============================================================
+Configuration
+============================================================
+
+Router 1
+------------------------------------------------------------
+
+Router> enable
+Router# configure terminal
+
+/* Configure Interfaces */
+
+Router(config)# interface f0/0
+Router(config-if)# ip address 10.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface s0/0/0
+Router(config-if)# ip address 20.0.0.1 255.0.0.0
+Router(config-if)# clock rate 64000
+Router(config-if)# no shutdown
+
+/* Start RIP */
+
+Router(config)# router rip
+Router(config-router)# version 2
+
+/* Advertise Connected Networks */
+
+Router(config-router)# network 10.0.0.0
+Router(config-router)# network 20.0.0.0
+
+============================================================
+
+Router 2
+------------------------------------------------------------
+
+Router> enable
+Router# configure terminal
+
+/* Configure Interfaces */
+
+Router(config)# interface f0/0
+Router(config-if)# ip address 30.0.0.1 255.0.0.0
+Router(config-if)# no shutdown
+
+Router(config)# interface s0/0/0
+Router(config-if)# ip address 20.0.0.2 255.0.0.0
+Router(config-if)# no shutdown
+
+/* Start RIP */
+
+Router(config)# router rip
+Router(config-router)# version 2
+
+/* Advertise Connected Networks */
+
+Router(config-router)# network 30.0.0.0
+Router(config-router)# network 20.0.0.0
+
+============================================================
+NOTE
+============================================================
+
+The "network" command uses the NETWORK ADDRESS,
+not the interface IP address.
+
+Example
+
+Interface IP
+
+20.0.0.1
+
+Network Address
+
+20.0.0.0
+
+So the command is
+
+Router(config-router)# network 20.0.0.0
+
+============================================================
+Verification Commands
+============================================================
+
+Show Routing Table
+
+Router# show ip route
+
+------------------------------------------------------------
+
+Show RIP Configuration
+
+Router# show ip protocols
+
+------------------------------------------------------------
+
+Show RIP Database
+
+Router# show ip rip database
+
+============================================================
+Remember
+============================================================
+
+RIPv2
+
+→ Dynamic Routing Protocol
+
+------------------------------------------------------------
+
+Metric
+
+→ Hop Count
+
+------------------------------------------------------------
+
+Maximum Hops
+
+→ 15
+
+------------------------------------------------------------
+
+Administrative Distance
+
+→ 120
+
+------------------------------------------------------------
+
+Updates
+
+→ Every 30 Seconds
+
+------------------------------------------------------------
+
+Multicast Address
+
+→ 224.0.0.9
+
+============================================================
+RIPv1 vs RIPv2
+============================================================
+
+RIPv1
+
+✗ Classful
+
+✗ No VLSM
+
+✗ No CIDR
+
+✗ Broadcast Updates
+
+✗ No Authentication
+
+------------------------------------------------------------
+
+RIPv2
+
+✓ Classless
+
+✓ Supports VLSM
+
+✓ Supports CIDR
+
+✓ Multicast Updates (224.0.0.9)
+
+✓ Supports Authentication
+
+============================================================
+Exam Tips
+============================================================
+
+Q. What is the metric used by RIPv2?
+
+Hop Count
+
+------------------------------------------------------------
+
+Q. What is the maximum hop count?
+
+15
+
+------------------------------------------------------------
+
+Q. What happens after 16 hops?
+
+The destination network is considered unreachable.
+
+------------------------------------------------------------
+
+Q. What is the Administrative Distance of RIPv2?
+
+120
+
+------------------------------------------------------------
+
+Q. Which command starts the RIP process?
+
+Router(config)# router rip
+
+------------------------------------------------------------
+
+Q. Which command enables RIPv2?
+
+Router(config-router)# version 2
+
+------------------------------------------------------------
+
+Q. Which command advertises a network?
+
+Router(config-router)# network <network-address>
+
+------------------------------------------------------------
+
+Q. Which multicast address does RIPv2 use?
+
+224.0.0.9
